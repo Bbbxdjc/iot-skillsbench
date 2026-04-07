@@ -6,10 +6,12 @@ and runs create_and_build for each task, outputting to iot_project/labX_taskY/
 """
 
 import argparse
+import json
 import os
 import re
 import shutil
 import sys
+import traceback
 from datetime import datetime
 from pathlib import Path
 
@@ -20,6 +22,11 @@ load_dotenv()
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
 
 from src.config import load_config
+from src.eval_compile import (
+    ZephyrCompileOptions,
+    evaluate_single_zephyr_compile,
+    options_to_dict,
+)
 from src.graph import build_graph
 from src.nodes import configure_auto_pin_mapping, configure_model, configure_registry
 
@@ -100,7 +107,86 @@ def write_tasks_to_files(tasks: dict, output_base: str):
         print(f"📝 Task {task_id} written to {design_path}")
 
 
-def run_task(task_id: str, task_content: str, config, output_dir: str):
+def _run_compile_eval_for_batch_task(
+    *,
+    task_id: str,
+    run_dir: Path,
+    board_name: str,
+    framework: str,
+    config,
+    force_compile: bool = False,
+    build_timeout_override: int | None = None,
+) -> None:
+    """Run compile-only eval for a single batch task run."""
+    compile_enabled = config.compile.enabled or force_compile
+    if not compile_enabled:
+        return
+
+    scope_ok = framework == "Zephyr" and board_name == "arduino_nano_33_ble"
+    if scope_ok:
+        timeout_sec = build_timeout_override or config.compile.timeout_sec
+        options = ZephyrCompileOptions(
+            board_target=config.compile.zephyr.board_target,
+            west_cmd=config.compile.zephyr.west_cmd,
+            timeout_sec=timeout_sec,
+            build_dirname=config.compile.zephyr.build_dirname,
+            pristine=config.compile.zephyr.pristine,
+            max_log_chars=config.compile.max_log_chars,
+            llm_analysis_enabled=config.compile.llm_analysis_enabled,
+            llm_analysis_max_log_chars=config.compile.llm_analysis_max_log_chars,
+            llm_analysis_timeout_sec=config.compile.llm_analysis_timeout_sec,
+            llm_model_name=config.model.name,
+            llm_temperature=config.model.temperature,
+            llm_api_base=config.model.api_base,
+            llm_api_key_env=config.model.api_key_env,
+            zephyr_base=config.compile.zephyr.zephyr_base,
+            zephyr_setup_cmd=config.compile.zephyr.zephyr_setup_cmd,
+            shell_bin=config.compile.zephyr.shell_bin,
+        )
+        print("\n--- Compile Evaluation (Zephyr) ---")
+        print(f"  Options: {options_to_dict(options)}")
+        result, report_path = evaluate_single_zephyr_compile(
+            run_dir=run_dir,
+            board=board_name,
+            framework=framework,
+            task_name=task_id,
+            options=options,
+        )
+        verdict = "PASS" if result.success else "FAIL"
+        print(f"  Compile verdict: {verdict} (exit_code={result.exit_code})")
+        if not result.success:
+            analysis_obj = result.analysis or result.analysis_fallback or {}
+            print(f"  Failure category: {analysis_obj.get('failure_category')}")
+            print(f"  Root cause: {analysis_obj.get('root_cause_summary')}")
+        print(f"  Compile report: {report_path}")
+    else:
+        report_path = run_dir / "compile_report.json"
+        skip_payload = {
+            "schema_version": "1.0",
+            "task_name": task_id,
+            "framework": framework,
+            "board": board_name,
+            "judge": {
+                "compile_pass": None,
+                "skipped": True,
+                "skip_reason": "compile-only currently scoped to Zephyr + arduino_nano_33_ble",
+            },
+            "evaluated_at": datetime.now().isoformat(),
+        }
+        report_path.write_text(json.dumps(skip_payload, indent=2), encoding="utf-8")
+        print("\n--- Compile Evaluation (Skipped) ---")
+        print("  Reason: compile-only currently scoped to Zephyr + arduino_nano_33_ble")
+        print(f"  Compile report: {report_path}")
+
+
+def run_task(
+    task_id: str,
+    task_content: str,
+    config,
+    output_dir: str,
+    force_compile: bool = False,
+    build_timeout_override: int | None = None,
+):
     """Run a single task.
 
     Args:
@@ -163,11 +249,20 @@ def run_task(task_id: str, task_content: str, config, output_dir: str):
                 elif node_name == "persist":
                     print(f"  {output.get('status_msg')}")
 
+        _run_compile_eval_for_batch_task(
+            task_id=task_id,
+            run_dir=run_dir,
+            board_name=board_name,
+            framework=framework,
+            config=config,
+            force_compile=force_compile,
+            build_timeout_override=build_timeout_override,
+        )
+
         print(f"✅ {task_id} complete -> {run_dir}")
 
     except Exception as e:
         print(f"❌ {task_id} failed: {e}")
-        import traceback
         traceback.print_exc()
 
 
@@ -186,6 +281,14 @@ def log_config(output_dir: str, config):
         f.write(f"skills_dir: {config.graph.skills_dir}\n")
         f.write(f"enable_diagram: {config.graph.enable_diagram}\n")
         f.write(f"auto_pin_mapping: {config.graph.auto_pin_mapping}\n")
+        f.write(f"compile_enabled: {config.compile.enabled}\n")
+        f.write(f"compile_timeout_sec: {config.compile.timeout_sec}\n")
+        f.write(f"compile_llm_analysis_enabled: {config.compile.llm_analysis_enabled}\n")
+        f.write(f"compile_llm_analysis_max_log_chars: {config.compile.llm_analysis_max_log_chars}\n")
+        f.write(f"compile_llm_analysis_timeout_sec: {config.compile.llm_analysis_timeout_sec}\n")
+        f.write(f"compile_zephyr_board_target: {config.compile.zephyr.board_target}\n")
+        f.write(f"compile_zephyr_base: {config.compile.zephyr.zephyr_base}\n")
+        f.write(f"compile_zephyr_setup_cmd: {config.compile.zephyr.zephyr_setup_cmd}\n")
 
     print(f"📝 Config logged to {log_path}")
 
@@ -217,6 +320,17 @@ def main():
         type=int,
         default=1,
         help="Number of times to repeat each task (default: 1)"
+    )
+    parser.add_argument(
+        "--compile",
+        action="store_true",
+        help="Force compile-only eval for each run (scope: Zephyr + arduino_nano_33_ble).",
+    )
+    parser.add_argument(
+        "--build-timeout",
+        type=int,
+        default=None,
+        help="Optional compile timeout override in seconds.",
     )
     args = parser.parse_args()
 
@@ -262,7 +376,14 @@ def main():
             run_count += 1
             rep_label = f" [Rep {rep}/{args.repeat}]" if args.repeat > 1 else ""
             print(f"\n📊 Run {run_count}/{total_runs}{rep_label}")
-            run_task(task_id, task_content, config, output_dir)
+            run_task(
+                task_id=task_id,
+                task_content=task_content,
+                config=config,
+                output_dir=output_dir,
+                force_compile=args.compile,
+                build_timeout_override=args.build_timeout,
+            )
 
     print(f"\n{'='*60}")
     print(f"🏁 Batch evaluation complete ({total_runs} total runs)")

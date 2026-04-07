@@ -54,12 +54,39 @@ class GraphConfig:
 
 
 @dataclass(frozen=True)
+class ZephyrCompileConfig:
+    """Compile-only settings specific to Zephyr."""
+
+    board_target: str = "arduino_nano_33_ble"
+    west_cmd: str = "west"
+    build_dirname: str = "build_compile"
+    pristine: bool = True
+    zephyr_base: Optional[str] = None
+    zephyr_setup_cmd: Optional[str] = None
+    shell_bin: str = "/bin/zsh"
+
+
+@dataclass(frozen=True)
+class CompileConfig:
+    """Compile-only evaluation runtime config."""
+
+    enabled: bool = False
+    timeout_sec: int = 300
+    max_log_chars: int = 12000
+    llm_analysis_enabled: bool = True
+    llm_analysis_max_log_chars: int = 6000
+    llm_analysis_timeout_sec: int = 60
+    zephyr: ZephyrCompileConfig = field(default_factory=ZephyrCompileConfig)
+
+
+@dataclass(frozen=True)
 class AppConfig:
     """Top-level runtime configuration."""
 
     input: InputConfig = field(default_factory=InputConfig)
     model: ModelConfig = field(default_factory=ModelConfig)
     graph: GraphConfig = field(default_factory=GraphConfig)
+    compile: CompileConfig = field(default_factory=CompileConfig)
 
 
 def load_config(config_path: str | Path = "config.yaml") -> AppConfig:
@@ -145,6 +172,84 @@ def load_config(config_path: str | Path = "config.yaml") -> AppConfig:
     if not isinstance(auto_pin_mapping, bool):
         raise ValueError("Invalid config value: 'graph.auto_pin_mapping' must be boolean.")
 
+    compile_cfg = raw.get("compile", {})
+    if compile_cfg is None:
+        compile_cfg = {}
+    if not isinstance(compile_cfg, dict):
+        raise ValueError("Invalid config format: 'compile' must be a mapping.")
+
+    compile_enabled = compile_cfg.get("enabled", False)
+    if not isinstance(compile_enabled, bool):
+        raise ValueError("Invalid config value: 'compile.enabled' must be boolean.")
+
+    timeout_sec = compile_cfg.get("timeout_sec", 300)
+    if not isinstance(timeout_sec, int) or timeout_sec <= 0:
+        raise ValueError("Invalid config value: 'compile.timeout_sec' must be positive integer.")
+
+    max_log_chars = compile_cfg.get("max_log_chars", 12000)
+    if not isinstance(max_log_chars, int) or max_log_chars < 0:
+        raise ValueError("Invalid config value: 'compile.max_log_chars' must be non-negative integer.")
+
+    llm_analysis_enabled = compile_cfg.get("llm_analysis_enabled")
+    if llm_analysis_enabled is None:
+        # Backward compatibility with older key
+        llm_analysis_enabled = compile_cfg.get("llm_diagnosis", True)
+    if not isinstance(llm_analysis_enabled, bool):
+        raise ValueError("Invalid config value: 'compile.llm_analysis_enabled' must be boolean.")
+
+    llm_analysis_max_log_chars = compile_cfg.get("llm_analysis_max_log_chars", 6000)
+    if not isinstance(llm_analysis_max_log_chars, int) or llm_analysis_max_log_chars <= 0:
+        raise ValueError(
+            "Invalid config value: 'compile.llm_analysis_max_log_chars' must be positive integer."
+        )
+
+    llm_analysis_timeout_sec = compile_cfg.get("llm_analysis_timeout_sec", 60)
+    if not isinstance(llm_analysis_timeout_sec, int) or llm_analysis_timeout_sec <= 0:
+        raise ValueError(
+            "Invalid config value: 'compile.llm_analysis_timeout_sec' must be positive integer."
+        )
+
+    zephyr_cfg = compile_cfg.get("zephyr", {})
+    if zephyr_cfg is None:
+        zephyr_cfg = {}
+    if not isinstance(zephyr_cfg, dict):
+        raise ValueError("Invalid config format: 'compile.zephyr' must be a mapping.")
+
+    board_target = zephyr_cfg.get("board_target", "arduino_nano_33_ble")
+    if not isinstance(board_target, str) or not board_target.strip():
+        raise ValueError("Invalid config value: 'compile.zephyr.board_target' must be non-empty string.")
+
+    west_cmd = zephyr_cfg.get("west_cmd", "west")
+    if not isinstance(west_cmd, str) or not west_cmd.strip():
+        raise ValueError("Invalid config value: 'compile.zephyr.west_cmd' must be non-empty string.")
+
+    build_dirname = zephyr_cfg.get("build_dirname", "build_compile")
+    if not isinstance(build_dirname, str) or not build_dirname.strip():
+        raise ValueError("Invalid config value: 'compile.zephyr.build_dirname' must be non-empty string.")
+
+    pristine = zephyr_cfg.get("pristine", True)
+    if not isinstance(pristine, bool):
+        raise ValueError("Invalid config value: 'compile.zephyr.pristine' must be boolean.")
+    zephyr_base = zephyr_cfg.get("zephyr_base")
+    if zephyr_base is not None and (
+        not isinstance(zephyr_base, str) or not zephyr_base.strip()
+    ):
+        raise ValueError(
+            "Invalid config value: 'compile.zephyr.zephyr_base' must be non-empty string when provided."
+        )
+
+    zephyr_setup_cmd = zephyr_cfg.get("zephyr_setup_cmd")
+    if zephyr_setup_cmd is not None and (
+        not isinstance(zephyr_setup_cmd, str) or not zephyr_setup_cmd.strip()
+    ):
+        raise ValueError(
+            "Invalid config value: 'compile.zephyr.zephyr_setup_cmd' must be non-empty string when provided."
+        )
+
+    shell_bin = zephyr_cfg.get("shell_bin", "/bin/zsh")
+    if not isinstance(shell_bin, str) or not shell_bin.strip():
+        raise ValueError("Invalid config value: 'compile.zephyr.shell_bin' must be non-empty string.")
+
     return AppConfig(
         input=InputConfig(
             task_dir=task_dir,
@@ -163,5 +268,22 @@ def load_config(config_path: str | Path = "config.yaml") -> AppConfig:
             skills_dir=skills_dir,
             enable_diagram=enable_diagram,
             auto_pin_mapping=auto_pin_mapping,
+        ),
+        compile=CompileConfig(
+            enabled=compile_enabled,
+            timeout_sec=timeout_sec,
+            max_log_chars=max_log_chars,
+            llm_analysis_enabled=llm_analysis_enabled,
+            llm_analysis_max_log_chars=llm_analysis_max_log_chars,
+            llm_analysis_timeout_sec=llm_analysis_timeout_sec,
+            zephyr=ZephyrCompileConfig(
+                board_target=board_target,
+                west_cmd=west_cmd,
+                build_dirname=build_dirname,
+                pristine=pristine,
+                zephyr_base=zephyr_base,
+                zephyr_setup_cmd=zephyr_setup_cmd,
+                shell_bin=shell_bin,
+            ),
         ),
     )

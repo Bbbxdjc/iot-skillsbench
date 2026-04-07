@@ -26,3 +26,32 @@ graph:
   enable_diagram: false
   # If true: auto-apply default pin mapping only when task does NOT already specify pins
   auto_pin_mapping: false
+
+compile:
+  # Enable compile-only evaluation after code generation.
+  enabled: false
+  # Build timeout in seconds.
+  timeout_sec: 300
+  # Keep only trailing N chars from build logs in report.
+  max_log_chars: 12000
+  # Use LLM to generate structured failure analysis (never affects pass/fail verdict).
+  llm_analysis_enabled: true
+  # Max chars from build logs passed to LLM.
+  llm_analysis_max_log_chars: 6000
+  # Timeout in seconds for LLM analysis.
+  llm_analysis_timeout_sec: 60
+  zephyr:
+    # Zephyr board target used by west build.
+    board_target: "arduino_nano_33_ble"
+    # West command binary.
+    west_cmd: "west"
+    # Build directory name created under generated output root.
+    build_dirname: "build_compile"
+    # If true, use pristine build (-p always).
+    pristine: true
+    # Optional: Zephyr base path. If omitted, uses environment variable ZEPHYR_BASE.
+    zephyr_base: null
+    # Optional: setup command executed before west build (e.g., source zephyr-env.sh).
+    zephyr_setup_cmd: null
+    # Shell used when zephyr_setup_cmd is provided.
+    shell_bin: "/bin/zsh"
