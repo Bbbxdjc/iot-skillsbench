@@ -1,0 +1,32 @@
+{
+  "project_name": "embedded_project",
+  "target": "zephyr",
+  "active_skills": [],
+  "timestamp": "2026-02-26T16:41:54.663631",
+  "artifacts": [
+    {
+      "path": "src/main.c",
+      "role": "code",
+      "bytes": 4361,
+      "sha256": "3a9b5133cbd6ed6431aed12baf2c9725d56c711cce5b8f5bd6a060972080752f"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "role": "meta",
+      "bytes": 157,
+      "sha256": "8b8cdd9884d080ee310d0e2bb3563cb81e422dac5cb26d6ec8a621b9724ba76d"
+    },
+    {
+      "path": "prj.conf",
+      "role": "meta",
+      "bytes": 389,
+      "sha256": "e3b9922550ce0c222bb8e47e5228eef024c1e178b8022d7fd2f1bbfe846d585c"
+    },
+    {
+      "path": "arduino_nano_33_ble.overlay",
+      "role": "meta",
+      "bytes": 306,
+      "sha256": "b8023a7163d3f9cd07858d44214744cace3956343c543d347dc5d8ad7e8dc4e2"
+    }
+  ]
+}

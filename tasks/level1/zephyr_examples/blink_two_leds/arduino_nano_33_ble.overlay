@@ -1,0 +1,36 @@
+/ {
+    chosen {
+        /* Route the console to our virtual USB serial port */
+        zephyr,console = &cdc_acm_uart0;
+    };
+
+    aliases {
+        my-led-1 = &led_p0_04;
+        my-led-2 = &led_p0_05;
+    };
+
+    /* 2. Define the GPIO LEDs node */
+    leds {
+        compatible = "gpio-leds";
+        
+        /* 3. Define your specific LED */
+        led_p0_04: led_p0_04 {
+            /* &gpio0 means Port 0. The '4' means Pin 04. */
+            gpios = <&gpio1 15 GPIO_ACTIVE_HIGH>;
+            label = "Custom LED on P0.04";
+        };
+
+        led_p0_05: led_p0_05 {
+            /* &gpio0 means Port 0. The '4' means Pin 04. */
+            gpios = <&gpio1 12 GPIO_ACTIVE_HIGH>;
+            label = "Custom LED on P0.05";
+        };
+    };
+};
+
+/* Attach the virtual serial port to the nRF52840's USB controller */
+&zephyr_udc0 {
+    cdc_acm_uart0: cdc_acm_uart0 {
+        compatible = "zephyr,cdc-acm-uart";
+    };
+};

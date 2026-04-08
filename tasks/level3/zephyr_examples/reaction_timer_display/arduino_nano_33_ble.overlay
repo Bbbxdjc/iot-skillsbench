@@ -1,0 +1,82 @@
+/ {
+    aliases {
+        shock-sensor = &shock_sensor;
+        my-button = &my_button;
+        
+    
+
+        d-7 = &D_7;
+        d-6 = &D_6;
+        d-5 = &D_5;
+        d-4 = &D_4;
+
+        rs = &RS;
+        e = &E;
+    };
+
+    chosen {
+        /* Route the console to our virtual USB serial port */
+        zephyr,console = &cdc_acm_uart0;
+    };
+
+
+
+    /* Define the pins as standard GPIO inputs */
+    keypad_pins {
+        compatible = "gpio-keys";
+        
+        shock_sensor: shock_sensor {
+            /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio0 3 (GPIO_ACTIVE_HIGH)>;
+            label = "shock_sensor";
+        };
+
+        my_button: my_button {
+            /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio1 11 (GPIO_ACTIVE_HIGH)>;
+            label = "my_button";
+        };
+
+        
+        RS: RS {
+            /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio0 4 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+            label = "RS";
+        };
+        E: E {
+            /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio0 5 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+            label = "E";
+        };
+        D_7: D_7 {
+            /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio0 30 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+            label = "D_7";
+        };
+        D_6: D_6 {
+            /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio0 29 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+            label = "D_6";
+        };
+        
+
+        D_5: D_5{
+            /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio0 31 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+            label = "D_5";
+        };
+        D_4: D_4 {
+            /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio0 2 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+            label = "D_4";
+        };
+
+
+    };
+};
+/* Attach the virtual serial port to the nRF52840's USB controller */
+&zephyr_udc0 {
+    cdc_acm_uart0: cdc_acm_uart0 {
+        compatible = "zephyr,cdc-acm-uart";
+    };
+};

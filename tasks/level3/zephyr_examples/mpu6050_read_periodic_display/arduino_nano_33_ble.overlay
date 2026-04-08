@@ -1,0 +1,102 @@
+/ {
+    aliases {
+        d-7 = &D_7;
+        d-6 = &D_6;
+        d-5 = &D_5;
+        d-4 = &D_4;
+
+        rs = &RS;
+        e = &E;
+        my-button = &my_button;
+
+        
+    };
+
+    chosen {
+        /* Route the console to our virtual USB serial port */
+        zephyr,console = &cdc_acm_uart0;
+    };
+
+
+
+    /* Define the pins as standard GPIO inputs */
+    keypad_pins {
+        compatible = "gpio-keys";
+        
+        RS: RS {
+            /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio0 4 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+            label = "RS";
+        };
+        E: E {
+            /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio0 5 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+            label = "E";
+        };
+        D_7: D_7 {
+            /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio0 30 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+            label = "D_7";
+        };
+        D_6: D_6 {
+            /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio0 29 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+            label = "D_6";
+        };
+        
+
+        D_5: D_5{
+            /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio0 31 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+            label = "D_5";
+        };
+        D_4: D_4 {
+            /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio0 2 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+            label = "D_4";
+        };
+
+
+        my_button: my_button {
+             /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio1 11 (GPIO_ACTIVE_HIGH )>;
+            label = "my_button";
+        };
+
+
+    };
+};
+/* Attach the virtual serial port to the nRF52840's USB controller */
+&zephyr_udc0 {
+    cdc_acm_uart0: cdc_acm_uart0 {
+        compatible = "zephyr,cdc-acm-uart";
+    };
+};
+
+&pinctrl {
+    i2c0_default_custom: i2c0_default_custom {
+        group1 {
+            /* Format: NRF_PSEL(Signal, Port, Pin) */
+            /* This example: SDA = P0.26, SCL = P0.27 */
+            psels = <NRF_PSEL(TWIM_SDA, 0, 21)>,
+                    <NRF_PSEL(TWIM_SCL, 0, 27)>;
+            bias-pull-up;
+        };
+    };
+
+    i2c0_sleep_custom: i2c0_sleep_custom {
+        group1 {
+            psels = <NRF_PSEL(TWIM_SDA, 0, 21)>,
+                    <NRF_PSEL(TWIM_SCL, 0, 27)>;
+            low-power-enable;
+        };
+    };
+};
+
+&i2c0 {
+    status = "okay";
+    pinctrl-0 = <&i2c0_default_custom>;
+    pinctrl-1 = <&i2c0_sleep_custom>;
+    pinctrl-names = "default", "sleep";
+    clock-frequency = <I2C_BITRATE_STANDARD>;
+};

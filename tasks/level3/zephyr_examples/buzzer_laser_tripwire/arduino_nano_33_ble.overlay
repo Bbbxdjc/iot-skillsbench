@@ -1,0 +1,55 @@
+/ {
+    chosen {
+        /* Route the console to our virtual USB serial port */
+        zephyr,console = &cdc_acm_uart0;
+    };
+    zephyr,user {
+        io-channels = <&adc 2>;
+    };
+
+    aliases {
+        my-buzzer = &my_led;
+        emitter = &emitter;
+    
+    };
+
+    buzzers {
+        compatible = "gpio-leds"; /* Reusing the LED binding for simple GPIO output */
+        
+        my_led: my_led {
+            /* Assuming the buzzer is on Port 0, Pin 6 */
+            gpios = <&gpio1 15 GPIO_ACTIVE_HIGH>;
+            label = "LED";
+        };
+        emitter: emitter {
+            /* Assuming the buzzer is on Port 0, Pin 6 */
+            gpios = <&gpio1 12 GPIO_ACTIVE_HIGH>;
+            label = "LED";
+        };
+    };
+};
+
+/* Attach the virtual serial port to the nRF52840's USB controller */
+&zephyr_udc0 {
+    cdc_acm_uart0: cdc_acm_uart0 {
+        compatible = "zephyr,cdc-acm-uart";
+    };
+};
+
+
+
+&adc {
+    status = "okay";
+
+    #address-cells = <1>;
+    #size-cells = <0>;
+
+    channel@2 {
+        reg = <2>;
+        zephyr,gain            = "ADC_GAIN_1_6";
+        zephyr,reference       = "ADC_REF_INTERNAL";
+        zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+        zephyr,input-positive  = <2>;   /* AIN2 = Arduino A0 (P0.04) */
+        zephyr,resolution      = <12>;
+    };
+};

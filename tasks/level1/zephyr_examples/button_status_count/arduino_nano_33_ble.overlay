@@ -1,0 +1,40 @@
+/ {
+    chosen {
+        /* Route the console to our virtual USB serial port */
+        zephyr,console = &cdc_acm_uart0;
+    };
+
+    aliases {
+        my-buzzer = &buzzer_p0_04;
+        my-button = &button_p0_05;
+    };
+
+
+    buttons {
+        compatible = "gpio-keys";
+        
+        button_p0_05: button_p0_05 {
+            /* 3. Port 0, Pin 7, Active High. No internal pull flags needed! */
+            gpios = <&gpio1 11 GPIO_ACTIVE_HIGH>;
+            label = "User Button with External Pull-Down";
+        };
+    };
+
+    buzzers {
+        compatible = "gpio-leds"; /* Reusing the LED binding for simple GPIO output */
+        
+        buzzer_p0_04: buzzer_p0_04 {
+            /* Assuming the buzzer is on Port 0, Pin 6 */
+            gpios = <&gpio1 15 GPIO_ACTIVE_HIGH>;
+            label = "Active Buzzer on P0.04";
+        };
+    };
+    
+};
+
+/* Attach the virtual serial port to the nRF52840's USB controller */
+&zephyr_udc0 {
+    cdc_acm_uart0: cdc_acm_uart0 {
+        compatible = "zephyr,cdc-acm-uart";
+    };
+};

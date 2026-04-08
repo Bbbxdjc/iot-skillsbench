@@ -85,6 +85,11 @@ compile:
   llm_analysis_enabled: true
   llm_analysis_max_log_chars: 6000
   llm_analysis_timeout_sec: 60
+  llm:
+    name: "gpt-5.3-codex"
+    temperature: 0.0
+    api_base: "http://your-llm-endpoint"
+    api_key_env: "OPENAI_API_KEY"
   zephyr:
     board_target: "arduino_nano_33_ble"
     west_cmd: "west"
@@ -104,3 +109,9 @@ Each run generates:
 - `logs`: tail of stdout/stderr
 
 Verdict (`compile_pass`) is always determined by compiler exit code, never by LLM output.
+
+## Separate Agent Control
+
+- Code generation agent uses top-level `model.*`.
+- Compile-failure analysis agent uses `compile.llm.*`.
+- If `compile.llm.*` is not set, it falls back to top-level `model.*`.

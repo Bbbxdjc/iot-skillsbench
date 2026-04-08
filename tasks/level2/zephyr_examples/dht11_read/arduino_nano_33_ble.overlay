@@ -1,0 +1,35 @@
+/ {
+    aliases {
+        data-dht11 = &data_dht11;
+
+
+        
+    };
+
+    chosen {
+        /* Route the console to our virtual USB serial port */
+        zephyr,console = &cdc_acm_uart0;
+    };
+
+
+
+    /* Define the pins as standard GPIO inputs */
+    keypad_pins {
+        compatible = "gpio-keys";
+        
+        data_dht11: data_dht11 {
+            /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio1 2 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+            label = "data_dht11";
+        };
+        
+
+
+    };
+};
+/* Attach the virtual serial port to the nRF52840's USB controller */
+&zephyr_udc0 {
+    cdc_acm_uart0: cdc_acm_uart0 {
+        compatible = "zephyr,cdc-acm-uart";
+    };
+};

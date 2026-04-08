@@ -1,0 +1,39 @@
+/ {
+    aliases {
+        sr04-trig = &sr04_trig;
+        sr04-echo = &sr04_echo;
+        
+    };
+
+    chosen {
+        /* Route the console to our virtual USB serial port */
+        zephyr,console = &cdc_acm_uart0;
+    };
+
+
+
+    /* Define the pins as standard GPIO inputs */
+    keypad_pins {
+        compatible = "gpio-keys";
+        
+        sr04_trig: sr04_trig {
+            /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio0 5 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+            label = "sr04_trig";
+        };
+        sr04_echo: sr04_echo {
+            /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio0 4 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+            label = "sr04_echo";
+        };
+
+
+
+    };
+};
+/* Attach the virtual serial port to the nRF52840's USB controller */
+&zephyr_udc0 {
+    cdc_acm_uart0: cdc_acm_uart0 {
+        compatible = "zephyr,cdc-acm-uart";
+    };
+};

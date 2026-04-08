@@ -1,0 +1,36 @@
+{
+  "project_name": "nano33ble_button_timer_led_buzzer",
+  "target": "zephyr",
+  "active_skills": [
+    "GPIO and Timers - nRF52840 + Zephyr RTOS",
+    "Software Debouncing - Generic Pattern",
+    "GPIO Interrupts - ESP32 + ESP-IDF"
+  ],
+  "timestamp": "2026-03-09T00:33:38.716301",
+  "artifacts": [
+    {
+      "path": "src/main.c",
+      "role": "code",
+      "bytes": 5594,
+      "sha256": "1268d12253e7ad9681d60fbc0649c59fbdbc656a722ac53fc0dccb501aa6821d"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "role": "meta",
+      "bytes": 174,
+      "sha256": "e55ca5c7f0012c78f94e6b87d78a9e97deed7b8e720ec335b6efff106f5711ae"
+    },
+    {
+      "path": "prj.conf",
+      "role": "meta",
+      "bytes": 444,
+      "sha256": "bd7ff261994d45387e5c99bb836ecefc7551df296e53d7769548af3b3ac207a1"
+    },
+    {
+      "path": "arduino_nano_33_ble.overlay",
+      "role": "meta",
+      "bytes": 306,
+      "sha256": "b8023a7163d3f9cd07858d44214744cace3956343c543d347dc5d8ad7e8dc4e2"
+    }
+  ]
+}

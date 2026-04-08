@@ -1,0 +1,45 @@
+/ {
+    aliases {
+        data-ds18b20 = &data_ds18b20;
+        my-buzzer = &my_buzzer;
+        my-led = &my_led;
+        
+    };
+
+    chosen {
+        /* Route the console to our virtual USB serial port */
+        zephyr,console = &cdc_acm_uart0;
+    };
+
+    /* Define the pins as standard GPIO inputs */
+    keypad_pins {
+        compatible = "gpio-keys";
+        
+        data_ds18b20: data_ds18b20 {
+            /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio0 3 (GPIO_ACTIVE_HIGH )>;
+            label = "data_ds18b20";
+        };
+
+
+        my_buzzer: my_buzzer {
+            /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio1 15 (GPIO_ACTIVE_HIGH )>;
+            label = "my_buzzer";
+        };
+        my_led: my_led {
+            /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio1 12 (GPIO_ACTIVE_HIGH)>;
+            label = "my_led";
+        };
+
+
+
+    };
+};
+/* Attach the virtual serial port to the nRF52840's USB controller */
+&zephyr_udc0 {
+    cdc_acm_uart0: cdc_acm_uart0 {
+        compatible = "zephyr,cdc-acm-uart";
+    };
+};

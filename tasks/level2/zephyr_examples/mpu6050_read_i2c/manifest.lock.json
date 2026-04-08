@@ -1,0 +1,35 @@
+{
+  "project_name": "arduino_nano_33_ble_mpu6050_reader",
+  "target": "zephyr",
+  "active_skills": [
+    "I2C Communication - ESP32 + ESP-IDF",
+    "GPIO and Timers - nRF52840 + Zephyr RTOS"
+  ],
+  "timestamp": "2026-03-08T22:01:59.246374",
+  "artifacts": [
+    {
+      "path": "src/main.c",
+      "role": "code",
+      "bytes": 5895,
+      "sha256": "c057a982a4fbf989b98bcf0b13bcd9c4718b4b3d50572adf790dc0b68b41704f"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "role": "meta",
+      "bytes": 175,
+      "sha256": "2f3780d34facf696db45ea55e46b84aacf53ed7cbb26f68ed32d11ac4af4e036"
+    },
+    {
+      "path": "prj.conf",
+      "role": "meta",
+      "bytes": 444,
+      "sha256": "bd7ff261994d45387e5c99bb836ecefc7551df296e53d7769548af3b3ac207a1"
+    },
+    {
+      "path": "arduino_nano_33_ble.overlay",
+      "role": "meta",
+      "bytes": 306,
+      "sha256": "b8023a7163d3f9cd07858d44214744cace3956343c543d347dc5d8ad7e8dc4e2"
+    }
+  ]
+}

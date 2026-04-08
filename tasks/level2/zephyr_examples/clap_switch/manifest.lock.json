@@ -1,0 +1,36 @@
+{
+  "project_name": "nano33ble_sound_activated_relay",
+  "target": "zephyr",
+  "active_skills": [
+    "GPIO and Timers - nRF52840 + Zephyr RTOS",
+    "GPIO Interrupts - ESP32 + ESP-IDF",
+    "Software Debouncing - Generic Pattern"
+  ],
+  "timestamp": "2026-03-09T00:46:39.470393",
+  "artifacts": [
+    {
+      "path": "src/main.c",
+      "role": "code",
+      "bytes": 4489,
+      "sha256": "4610e77e8dd37b65a99da02275eaa7077330d7f93bd07d877fd56a23fe11b5b5"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "role": "meta",
+      "bytes": 172,
+      "sha256": "805294f204a69fa8fc2a212d9656f5ff2f074995f959312781be20d4beb57832"
+    },
+    {
+      "path": "prj.conf",
+      "role": "meta",
+      "bytes": 444,
+      "sha256": "bd7ff261994d45387e5c99bb836ecefc7551df296e53d7769548af3b3ac207a1"
+    },
+    {
+      "path": "arduino_nano_33_ble.overlay",
+      "role": "meta",
+      "bytes": 306,
+      "sha256": "b8023a7163d3f9cd07858d44214744cace3956343c543d347dc5d8ad7e8dc4e2"
+    }
+  ]
+}

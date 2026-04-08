@@ -1,0 +1,34 @@
+{
+  "project_name": "arduino_nano_33_ble_bme280_sensor",
+  "target": "zephyr",
+  "active_skills": [
+    "Zephyr RTOS"
+  ],
+  "timestamp": "2026-03-12T16:31:18.006361",
+  "artifacts": [
+    {
+      "path": "src/main.c",
+      "role": "code",
+      "bytes": 7773,
+      "sha256": "ae342915b8862a78377532818f5d737b21697ccf28f5aacb2275445a0225e7b6"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "role": "meta",
+      "bytes": 174,
+      "sha256": "6971cc738b14123566d0621ef5695d25820b393fe9bb2c85b7654dfdf7a7262d"
+    },
+    {
+      "path": "prj.conf",
+      "role": "meta",
+      "bytes": 444,
+      "sha256": "bd7ff261994d45387e5c99bb836ecefc7551df296e53d7769548af3b3ac207a1"
+    },
+    {
+      "path": "arduino_nano_33_ble.overlay",
+      "role": "meta",
+      "bytes": 306,
+      "sha256": "b8023a7163d3f9cd07858d44214744cace3956343c543d347dc5d8ad7e8dc4e2"
+    }
+  ]
+}

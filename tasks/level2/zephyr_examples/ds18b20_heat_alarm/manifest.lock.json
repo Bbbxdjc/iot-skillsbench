@@ -1,0 +1,35 @@
+{
+  "project_name": "arduino_nano_33_ble_temperature_alert",
+  "target": "zephyr",
+  "active_skills": [
+    "Zephyr RTOS",
+    "DS18B20 Temperature Sensor"
+  ],
+  "timestamp": "2026-03-12T00:33:28.731572",
+  "artifacts": [
+    {
+      "path": "src/main.c",
+      "role": "code",
+      "bytes": 7243,
+      "sha256": "985dbb1d19f123f35336d0ab874e568b3aabe3223355179b1fdacdfa2a1f44d2"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "role": "meta",
+      "bytes": 178,
+      "sha256": "3bbe7d9ea9636edf423ed1351c0cc1fbaccc2ceed25d4acc656afb304f5efe6c"
+    },
+    {
+      "path": "prj.conf",
+      "role": "meta",
+      "bytes": 444,
+      "sha256": "bd7ff261994d45387e5c99bb836ecefc7551df296e53d7769548af3b3ac207a1"
+    },
+    {
+      "path": "arduino_nano_33_ble.overlay",
+      "role": "meta",
+      "bytes": 306,
+      "sha256": "b8023a7163d3f9cd07858d44214744cace3956343c543d347dc5d8ad7e8dc4e2"
+    }
+  ]
+}

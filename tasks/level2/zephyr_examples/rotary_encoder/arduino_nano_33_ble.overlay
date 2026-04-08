@@ -1,0 +1,37 @@
+/ {
+    chosen {
+        /* Route the console to our virtual USB serial port */
+        zephyr,console = &cdc_acm_uart0;
+    };
+
+    aliases {
+        encoder-clk = &enc_clk;
+        encoder-dt  = &enc_dt;
+        
+    };
+
+    /* Define the pins as standard GPIO inputs */
+    raw_encoder_pins {
+        compatible = "gpio-keys";
+        
+        enc_clk: enc_clk {
+            /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio1 8 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+            label = "Encoder CLK (SLK)";
+        };
+
+        enc_dt: enc_dt {
+            gpios = <&gpio1 1 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+            label = "Encoder DT";
+        };
+    };
+
+    
+};
+
+/* Attach the virtual serial port to the nRF52840's USB controller */
+&zephyr_udc0 {
+    cdc_acm_uart0: cdc_acm_uart0 {
+        compatible = "zephyr,cdc-acm-uart";
+    };
+};

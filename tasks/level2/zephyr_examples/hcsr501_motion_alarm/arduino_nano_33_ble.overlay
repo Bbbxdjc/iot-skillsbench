@@ -1,0 +1,54 @@
+/ {
+    /* 1. Create an alias so you can easily reference this in C */
+    aliases {
+        my-buzzer = &buzzer_p0_04;
+        sr501 = &sr501;
+    };
+
+        chosen {
+        /* Route the console to our virtual USB serial port */
+        zephyr,console = &cdc_acm_uart0;
+    };
+
+    // /* 2. Define the GPIO LEDs node */
+    // leds {
+    //     compatible = "gpio-leds";
+        
+    //     /* 3. Define your specific LED */
+    //     led_p0_04: led_p0_04 {
+    //         /* &gpio0 means Port 0. The '4' means Pin 04. */
+    //         gpios = <&gpio0 4 GPIO_ACTIVE_HIGH>;
+    //         label = "Custom LED on P0.04";
+    //     };
+    // };
+
+    buttons {
+        compatible = "gpio-keys";
+        
+        sr501: sr501 {
+            /* 3. Port 1, Pin 12, Active High. No internal pull flags needed! */
+            gpios = <&gpio0 28 GPIO_ACTIVE_HIGH>;
+            label = "HC-sr501";
+        };
+    };
+
+    buzzers {
+        compatible = "gpio-leds"; /* Reusing the LED binding for simple GPIO output */
+        
+        buzzer_p0_04: buzzer_p0_04 {
+            /* Assuming the buzzer is on Port 0, Pin 6 */
+            gpios = <&gpio1 15 GPIO_ACTIVE_HIGH>;
+            label = "Active Buzzer on P0.04";
+        };
+    };
+
+
+
+};
+
+/* Attach the virtual serial port to the nRF52840's USB controller */
+&zephyr_udc0 {
+    cdc_acm_uart0: cdc_acm_uart0 {
+        compatible = "zephyr,cdc-acm-uart";
+    };
+};

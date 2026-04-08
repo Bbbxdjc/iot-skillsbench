@@ -67,6 +67,16 @@ class ZephyrCompileConfig:
 
 
 @dataclass(frozen=True)
+class CompileLLMConfig:
+    """LLM config used by compile-eval analysis."""
+
+    name: str = "anthropic/claude-4.5-sonnet"
+    temperature: float = 0.0
+    api_base: str = ""
+    api_key_env: str = "OPENAI_API_KEY"
+
+
+@dataclass(frozen=True)
 class CompileConfig:
     """Compile-only evaluation runtime config."""
 
@@ -76,6 +86,7 @@ class CompileConfig:
     llm_analysis_enabled: bool = True
     llm_analysis_max_log_chars: int = 6000
     llm_analysis_timeout_sec: int = 60
+    llm: CompileLLMConfig = field(default_factory=CompileLLMConfig)
     zephyr: ZephyrCompileConfig = field(default_factory=ZephyrCompileConfig)
 
 
@@ -209,6 +220,28 @@ def load_config(config_path: str | Path = "config.yaml") -> AppConfig:
             "Invalid config value: 'compile.llm_analysis_timeout_sec' must be positive integer."
         )
 
+    compile_llm_cfg = compile_cfg.get("llm", {})
+    if compile_llm_cfg is None:
+        compile_llm_cfg = {}
+    if not isinstance(compile_llm_cfg, dict):
+        raise ValueError("Invalid config format: 'compile.llm' must be a mapping.")
+
+    compile_llm_name = compile_llm_cfg.get("name", model_name)
+    if not isinstance(compile_llm_name, str) or not compile_llm_name.strip():
+        raise ValueError("Invalid config value: 'compile.llm.name' must be non-empty string.")
+
+    compile_llm_temperature = compile_llm_cfg.get("temperature", float(temperature))
+    if not isinstance(compile_llm_temperature, (int, float)):
+        raise ValueError("Invalid config value: 'compile.llm.temperature' must be numeric.")
+
+    compile_llm_api_base = compile_llm_cfg.get("api_base", api_base)
+    if not isinstance(compile_llm_api_base, str) or not compile_llm_api_base.strip():
+        raise ValueError("Invalid config value: 'compile.llm.api_base' must be non-empty string.")
+
+    compile_llm_api_key_env = compile_llm_cfg.get("api_key_env", api_key_env)
+    if not isinstance(compile_llm_api_key_env, str) or not compile_llm_api_key_env.strip():
+        raise ValueError("Invalid config value: 'compile.llm.api_key_env' must be non-empty string.")
+
     zephyr_cfg = compile_cfg.get("zephyr", {})
     if zephyr_cfg is None:
         zephyr_cfg = {}
@@ -276,6 +309,12 @@ def load_config(config_path: str | Path = "config.yaml") -> AppConfig:
             llm_analysis_enabled=llm_analysis_enabled,
             llm_analysis_max_log_chars=llm_analysis_max_log_chars,
             llm_analysis_timeout_sec=llm_analysis_timeout_sec,
+            llm=CompileLLMConfig(
+                name=compile_llm_name,
+                temperature=float(compile_llm_temperature),
+                api_base=compile_llm_api_base,
+                api_key_env=compile_llm_api_key_env,
+            ),
             zephyr=ZephyrCompileConfig(
                 board_target=board_target,
                 west_cmd=west_cmd,

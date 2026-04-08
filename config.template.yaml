@@ -40,6 +40,13 @@ compile:
   llm_analysis_max_log_chars: 6000
   # Timeout in seconds for LLM analysis.
   llm_analysis_timeout_sec: 60
+  llm:
+    # LLM used for compile-failure analysis.
+    # If omitted, defaults to top-level model settings.
+    name: "claude-sonnet-4.5"
+    temperature: 0.0
+    api_base: "API_BASE"
+    api_key_env: "OPENAI_API_KEY"
   zephyr:
     # Zephyr board target used by west build.
     board_target: "arduino_nano_33_ble"

@@ -107,6 +107,75 @@ def write_tasks_to_files(tasks: dict, output_base: str):
         print(f"📝 Task {task_id} written to {design_path}")
 
 
+def _pick_zephyr_examples_overlay_and_prj(
+    task_id: str,
+    overlay_basename: str = "arduino_nano_33_ble.overlay",
+) -> tuple[Path | None, Path | None]:
+    """
+    Locate overlay and prj.conf under repo reference Zephyr examples.
+
+    Searches (same task_id as batch task section name):
+      tasks/**/zephyr_examples/<task_id>/
+
+    Expected files in the matched directory:
+      arduino_nano_33_ble.overlay, prj.conf
+    """
+    root = Path("tasks")
+    if not root.is_dir():
+        return None, None
+
+    task_dirs = [p for p in root.glob(f"**/zephyr_examples/{task_id}") if p.is_dir()]
+    if not task_dirs:
+        return None, None
+
+    def dir_score(p: Path) -> tuple[int, float]:
+        """Prefer dirs that have both files; tie-break by newest mtime among overlay/prj."""
+        ov = p / overlay_basename
+        prj = p / "prj.conf"
+        has_both = ov.is_file() and prj.is_file()
+        mt = 0.0
+        if ov.is_file():
+            mt = max(mt, ov.stat().st_mtime)
+        if prj.is_file():
+            mt = max(mt, prj.stat().st_mtime)
+        return (1 if has_both else 0, mt)
+
+    best = max(task_dirs, key=dir_score)
+    overlay_path = best / overlay_basename
+    prj_path = best / "prj.conf"
+    overlay_src = overlay_path if overlay_path.is_file() else None
+    prj_src = prj_path if prj_path.is_file() else None
+    return overlay_src, prj_src
+
+
+def _apply_overlay_prj_templates(run_dir: Path, task_id: str, framework: str) -> None:
+    """Replace generated Zephyr template files with tasks/**/zephyr_examples reference overlay/prj when available."""
+    if framework != "Zephyr":
+        return
+
+    output_root = run_dir / "output"
+    if not output_root.exists():
+        return
+
+    overlay_src, prj_src = _pick_zephyr_examples_overlay_and_prj(task_id=task_id)
+    if not overlay_src and not prj_src:
+        print(
+            f"  ℹ️ No zephyr_examples templates found for task '{task_id}' "
+            f"(searched tasks/**/zephyr_examples/)."
+        )
+        return
+
+    if overlay_src:
+        overlay_dst = output_root / "arduino_nano_33_ble.overlay"
+        shutil.copy2(overlay_src, overlay_dst)
+        print(f"  🧩 Applied overlay template: {overlay_src} -> {overlay_dst}")
+
+    if prj_src:
+        prj_dst = output_root / "prj.conf"
+        shutil.copy2(prj_src, prj_dst)
+        print(f"  🧩 Applied prj template: {prj_src} -> {prj_dst}")
+
+
 def _run_compile_eval_for_batch_task(
     *,
     task_id: str,
@@ -116,11 +185,19 @@ def _run_compile_eval_for_batch_task(
     config,
     force_compile: bool = False,
     build_timeout_override: int | None = None,
-) -> None:
+) -> dict:
     """Run compile-only eval for a single batch task run."""
     compile_enabled = config.compile.enabled or force_compile
     if not compile_enabled:
-        return
+        return {
+            "compile_enabled": False,
+            "compile_evaluated": False,
+            "compile_pass": None,
+            "failure_category": None,
+            "summary_bucket": None,
+            "report_path": None,
+            "skip_reason": "compile disabled",
+        }
 
     scope_ok = framework == "Zephyr" and board_name == "arduino_nano_33_ble"
     if scope_ok:
@@ -135,10 +212,10 @@ def _run_compile_eval_for_batch_task(
             llm_analysis_enabled=config.compile.llm_analysis_enabled,
             llm_analysis_max_log_chars=config.compile.llm_analysis_max_log_chars,
             llm_analysis_timeout_sec=config.compile.llm_analysis_timeout_sec,
-            llm_model_name=config.model.name,
-            llm_temperature=config.model.temperature,
-            llm_api_base=config.model.api_base,
-            llm_api_key_env=config.model.api_key_env,
+            llm_model_name=config.compile.llm.name,
+            llm_temperature=config.compile.llm.temperature,
+            llm_api_base=config.compile.llm.api_base,
+            llm_api_key_env=config.compile.llm.api_key_env,
             zephyr_base=config.compile.zephyr.zephyr_base,
             zephyr_setup_cmd=config.compile.zephyr.zephyr_setup_cmd,
             shell_bin=config.compile.zephyr.shell_bin,
@@ -154,11 +231,22 @@ def _run_compile_eval_for_batch_task(
         )
         verdict = "PASS" if result.success else "FAIL"
         print(f"  Compile verdict: {verdict} (exit_code={result.exit_code})")
+        analysis_obj = result.analysis or result.analysis_fallback or {}
+        failure_category = analysis_obj.get("failure_category") if not result.success else None
+        summary_bucket = _bucket_failure_category(failure_category) if not result.success else None
         if not result.success:
-            analysis_obj = result.analysis or result.analysis_fallback or {}
-            print(f"  Failure category: {analysis_obj.get('failure_category')}")
+            print(f"  Failure category: {failure_category}")
             print(f"  Root cause: {analysis_obj.get('root_cause_summary')}")
         print(f"  Compile report: {report_path}")
+        return {
+            "compile_enabled": True,
+            "compile_evaluated": True,
+            "compile_pass": result.success,
+            "failure_category": failure_category,
+            "summary_bucket": summary_bucket,
+            "report_path": str(report_path),
+            "skip_reason": None,
+        }
     else:
         report_path = run_dir / "compile_report.json"
         skip_payload = {
@@ -177,6 +265,67 @@ def _run_compile_eval_for_batch_task(
         print("\n--- Compile Evaluation (Skipped) ---")
         print("  Reason: compile-only currently scoped to Zephyr + arduino_nano_33_ble")
         print(f"  Compile report: {report_path}")
+        return {
+            "compile_enabled": True,
+            "compile_evaluated": False,
+            "compile_pass": None,
+            "failure_category": None,
+            "summary_bucket": None,
+            "report_path": str(report_path),
+            "skip_reason": "scope mismatch",
+        }
+
+
+def _bucket_failure_category(failure_category: str | None) -> str:
+    """Map detailed failure category into requested summary buckets."""
+    if not failure_category:
+        return "other"
+    fc = failure_category.lower().strip()
+    if fc == "devicetree":
+        return "dt"
+    if fc == "kconfig":
+        return "prj"
+    if fc in {"api", "linker", "resource"}:
+        return "code"
+    return "other"
+
+
+def _build_batch_summary(run_results: list[dict]) -> dict:
+    """Aggregate pass/fail and error bucket counts for a batch run."""
+    total_runs = len(run_results)
+    generation_fail = sum(1 for r in run_results if not r.get("graph_success", False))
+    compile_pass = sum(1 for r in run_results if r.get("compile_pass") is True)
+    compile_fail = sum(1 for r in run_results if r.get("compile_pass") is False)
+    compile_skipped = sum(1 for r in run_results if r.get("compile_evaluated") is False)
+
+    dt_fail = sum(1 for r in run_results if r.get("summary_bucket") == "dt")
+    prj_fail = sum(1 for r in run_results if r.get("summary_bucket") == "prj")
+    code_fail = sum(1 for r in run_results if r.get("summary_bucket") == "code")
+    other_fail = sum(1 for r in run_results if r.get("summary_bucket") == "other")
+
+    return {
+        "generated_at": datetime.now().isoformat(),
+        "total_runs": total_runs,
+        "pass_count": compile_pass,
+        "fail_count": compile_fail + generation_fail,
+        "generation_fail_count": generation_fail,
+        "compile_fail_count": compile_fail,
+        "compile_skipped_count": compile_skipped,
+        "failure_breakdown": {
+            "dt": dt_fail,
+            "prj": prj_fail,
+            "code": code_fail,
+            "other": other_fail,
+        },
+        "run_results": run_results,
+    }
+
+
+def _write_batch_summary(output_dir: str, summary: dict) -> Path:
+    """Write batch summary json under output directory."""
+    summary_path = Path(output_dir) / "batch_summary.json"
+    summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    return summary_path
 
 
 def run_task(
@@ -186,7 +335,7 @@ def run_task(
     output_dir: str,
     force_compile: bool = False,
     build_timeout_override: int | None = None,
-):
+) -> dict:
     """Run a single task.
 
     Args:
@@ -249,7 +398,13 @@ def run_task(
                 elif node_name == "persist":
                     print(f"  {output.get('status_msg')}")
 
-        _run_compile_eval_for_batch_task(
+        _apply_overlay_prj_templates(
+            run_dir=run_dir,
+            task_id=task_id,
+            framework=framework,
+        )
+
+        compile_info = _run_compile_eval_for_batch_task(
             task_id=task_id,
             run_dir=run_dir,
             board_name=board_name,
@@ -260,10 +415,28 @@ def run_task(
         )
 
         print(f"✅ {task_id} complete -> {run_dir}")
+        return {
+            "task_id": task_id,
+            "run_dir": str(run_dir),
+            "graph_success": True,
+            **compile_info,
+        }
 
     except Exception as e:
         print(f"❌ {task_id} failed: {e}")
         traceback.print_exc()
+        return {
+            "task_id": task_id,
+            "run_dir": str(run_dir),
+            "graph_success": False,
+            "compile_enabled": False,
+            "compile_evaluated": False,
+            "compile_pass": None,
+            "failure_category": None,
+            "summary_bucket": None,
+            "report_path": None,
+            "skip_reason": f"generation failed: {e}",
+        }
 
 
 
@@ -286,6 +459,10 @@ def log_config(output_dir: str, config):
         f.write(f"compile_llm_analysis_enabled: {config.compile.llm_analysis_enabled}\n")
         f.write(f"compile_llm_analysis_max_log_chars: {config.compile.llm_analysis_max_log_chars}\n")
         f.write(f"compile_llm_analysis_timeout_sec: {config.compile.llm_analysis_timeout_sec}\n")
+        f.write(f"compile_llm_name: {config.compile.llm.name}\n")
+        f.write(f"compile_llm_temperature: {config.compile.llm.temperature}\n")
+        f.write(f"compile_llm_api_base: {config.compile.llm.api_base}\n")
+        f.write(f"compile_llm_api_key_env: {config.compile.llm.api_key_env}\n")
         f.write(f"compile_zephyr_board_target: {config.compile.zephyr.board_target}\n")
         f.write(f"compile_zephyr_base: {config.compile.zephyr.zephyr_base}\n")
         f.write(f"compile_zephyr_setup_cmd: {config.compile.zephyr.zephyr_setup_cmd}\n")
@@ -371,12 +548,13 @@ def main():
     # Run each task (with repetitions)
     total_runs = len(tasks) * args.repeat
     run_count = 0
+    run_results: list[dict] = []
     for task_id, task_content in tasks.items():
         for rep in range(1, args.repeat + 1):
             run_count += 1
             rep_label = f" [Rep {rep}/{args.repeat}]" if args.repeat > 1 else ""
             print(f"\n📊 Run {run_count}/{total_runs}{rep_label}")
-            run_task(
+            result = run_task(
                 task_id=task_id,
                 task_content=task_content,
                 config=config,
@@ -384,9 +562,23 @@ def main():
                 force_compile=args.compile,
                 build_timeout_override=args.build_timeout,
             )
+            run_results.append(result)
+
+    summary = _build_batch_summary(run_results)
+    summary_path = _write_batch_summary(output_dir=output_dir, summary=summary)
 
     print(f"\n{'='*60}")
     print(f"🏁 Batch evaluation complete ({total_runs} total runs)")
+    print(f"✅ Pass: {summary['pass_count']}")
+    print(f"❌ Fail: {summary['fail_count']} (generation={summary['generation_fail_count']}, compile={summary['compile_fail_count']})")
+    print(
+        "🧾 Fail breakdown: "
+        f"dt={summary['failure_breakdown']['dt']}, "
+        f"prj={summary['failure_breakdown']['prj']}, "
+        f"code={summary['failure_breakdown']['code']}, "
+        f"other={summary['failure_breakdown']['other']}"
+    )
+    print(f"📝 Batch summary: {summary_path}")
     print(f"📁 Results in: {output_dir}/")
     print(f"{'='*60}")
 

@@ -1,0 +1,36 @@
+{
+  "project_name": "nano33ble_laser_tripwire_alarm",
+  "target": "zephyr",
+  "active_skills": [
+    "GPIO and Timers - nRF52840 + Zephyr RTOS",
+    "ADC Reading - ESP32 + ESP-IDF",
+    "Software Debouncing - Generic Pattern"
+  ],
+  "timestamp": "2026-03-09T00:58:23.634933",
+  "artifacts": [
+    {
+      "path": "src/main.c",
+      "role": "code",
+      "bytes": 7240,
+      "sha256": "b9d0c6a0c1f91dc8598723b4b5a30df9c6805dbdb077042ab287e2bbbb808bc4"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "role": "meta",
+      "bytes": 171,
+      "sha256": "9ce3e2cef1260245a9f2218f5322409d6e27832f906844d714d23a953d89cc1d"
+    },
+    {
+      "path": "prj.conf",
+      "role": "meta",
+      "bytes": 444,
+      "sha256": "bd7ff261994d45387e5c99bb836ecefc7551df296e53d7769548af3b3ac207a1"
+    },
+    {
+      "path": "arduino_nano_33_ble.overlay",
+      "role": "meta",
+      "bytes": 306,
+      "sha256": "b8023a7163d3f9cd07858d44214744cace3956343c543d347dc5d8ad7e8dc4e2"
+    }
+  ]
+}

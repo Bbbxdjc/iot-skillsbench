@@ -1,0 +1,39 @@
+/ {
+    aliases {
+        ky020 = &ky020;
+        my-buzzer = &my_buzzer;
+    };
+
+    chosen {
+        /* Route the console to our virtual USB serial port */
+        zephyr,console = &cdc_acm_uart0;
+    };
+
+    /* Define inputs here */
+    keypad_pins {
+        compatible = "gpio-keys";
+        
+        ky020: ky020 {
+            gpios = <&gpio0 4 (GPIO_ACTIVE_HIGH)>;
+            label = "ky020";
+        };
+    };
+
+    /* Define outputs here */
+    buzzer_out {
+        compatible = "gpio-leds";
+        
+        my_buzzer: my_buzzer {
+            /* Removed GPIO_PULL_DOWN, outputs generally just need ACTIVE state */
+            gpios = <&gpio1 15 GPIO_ACTIVE_HIGH>;
+            label = "my_buzzer";
+        };
+    };
+};
+
+/* Attach the virtual serial port to the nRF52840's USB controller */
+&zephyr_udc0 {
+    cdc_acm_uart0: cdc_acm_uart0 {
+        compatible = "zephyr,cdc-acm-uart";
+    };
+};

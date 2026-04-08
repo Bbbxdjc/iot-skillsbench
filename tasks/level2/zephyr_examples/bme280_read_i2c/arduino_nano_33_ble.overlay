@@ -1,0 +1,43 @@
+/ {
+    chosen {
+        /* Route the console to our virtual USB serial port */
+        zephyr,console = &cdc_acm_uart0;
+    };
+};
+
+/* Attach the virtual serial port to the nRF52840's USB controller */
+&zephyr_udc0 {
+    cdc_acm_uart0: cdc_acm_uart0 {
+        compatible = "zephyr,cdc-acm-uart";
+    };
+};
+
+
+
+&pinctrl {
+    i2c0_default_custom: i2c0_default_custom {
+        group1 {
+            /* Format: NRF_PSEL(Signal, Port, Pin) */
+            /* This example: SDA = P0.26, SCL = P0.27 */
+            psels = <NRF_PSEL(TWIM_SDA, 0, 21)>,
+                    <NRF_PSEL(TWIM_SCL, 0, 27)>;
+            bias-pull-up;
+        };
+    };
+
+    i2c0_sleep_custom: i2c0_sleep_custom {
+        group1 {
+            psels = <NRF_PSEL(TWIM_SDA, 0, 21)>,
+                    <NRF_PSEL(TWIM_SCL, 0, 27)>;
+            low-power-enable;
+        };
+    };
+};
+
+&i2c0 {
+    status = "okay";
+    pinctrl-0 = <&i2c0_default_custom>;
+    pinctrl-1 = <&i2c0_sleep_custom>;
+    pinctrl-names = "default", "sleep";
+    clock-frequency = <I2C_BITRATE_STANDARD>;
+};

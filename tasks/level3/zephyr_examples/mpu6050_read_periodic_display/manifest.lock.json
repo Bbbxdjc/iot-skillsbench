@@ -1,0 +1,37 @@
+{
+  "project_name": "arduino_nano_33_ble_mpu6050_lcd_averaging",
+  "target": "zephyr",
+  "active_skills": [
+    "I2C Communication - ESP32 + ESP-IDF",
+    "GPIO and Timers - nRF52840 + Zephyr RTOS",
+    "GPIO Interrupts - ESP32 + ESP-IDF",
+    "Hardware Timers - ESP32 + ESP-IDF"
+  ],
+  "timestamp": "2026-03-08T23:02:02.931507",
+  "artifacts": [
+    {
+      "path": "src/main.c",
+      "role": "code",
+      "bytes": 8947,
+      "sha256": "d9fd8e5403b99440419ca4c2423b93768b80dd3cae0f197be9466d8e9503d8ab"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "role": "meta",
+      "bytes": 182,
+      "sha256": "83b91e66107e484f8cdb720233c8ac1b1ffb1e0fe339329021c5ba4d2a2457a8"
+    },
+    {
+      "path": "prj.conf",
+      "role": "meta",
+      "bytes": 444,
+      "sha256": "bd7ff261994d45387e5c99bb836ecefc7551df296e53d7769548af3b3ac207a1"
+    },
+    {
+      "path": "arduino_nano_33_ble.overlay",
+      "role": "meta",
+      "bytes": 306,
+      "sha256": "b8023a7163d3f9cd07858d44214744cace3956343c543d347dc5d8ad7e8dc4e2"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "project_name": "arduino_nano33ble_rotary_encoder",
+  "target": "zephyr",
+  "active_skills": [
+    "Zephyr RTOS"
+  ],
+  "timestamp": "2026-03-11T22:13:30.148123",
+  "artifacts": [
+    {
+      "path": "src/main.c",
+      "role": "code",
+      "bytes": 3584,
+      "sha256": "dbf67c52d63c55518ceaf28c422c38769bea97e73e2062cb961afe6c3cfddc41"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "role": "meta",
+      "bytes": 173,
+      "sha256": "564a4c30c21873cbee5101d339f40487bb81064f74f17685700eec0b6224b438"
+    },
+    {
+      "path": "prj.conf",
+      "role": "meta",
+      "bytes": 444,
+      "sha256": "bd7ff261994d45387e5c99bb836ecefc7551df296e53d7769548af3b3ac207a1"
+    },
+    {
+      "path": "arduino_nano_33_ble.overlay",
+      "role": "meta",
+      "bytes": 306,
+      "sha256": "b8023a7163d3f9cd07858d44214744cace3956343c543d347dc5d8ad7e8dc4e2"
+    }
+  ]
+}

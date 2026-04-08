@@ -1,0 +1,41 @@
+/ {
+    aliases {
+        sound-sensor = &sound_sensor;
+        lock-relay = &lock_relay;
+        
+
+        
+    };
+
+    chosen {
+        /* Route the console to our virtual USB serial port */
+        zephyr,console = &cdc_acm_uart0;
+    };
+
+
+
+    /* Define the pins as standard GPIO inputs */
+    keypad_pins {
+        compatible = "gpio-keys";
+        
+        sound_sensor: sound_sensor {
+            /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio0 3 (GPIO_ACTIVE_HIGH)>;
+            label = "sound_sensor";
+        };
+        lock_relay: lock_relay {
+            /* Still need Pull-Ups for mechanical encoders */
+            gpios = <&gpio1 15 (GPIO_ACTIVE_HIGH )>;
+            label = "lock_relay";
+        };
+
+
+
+    };
+};
+/* Attach the virtual serial port to the nRF52840's USB controller */
+&zephyr_udc0 {
+    cdc_acm_uart0: cdc_acm_uart0 {
+        compatible = "zephyr,cdc-acm-uart";
+    };
+};

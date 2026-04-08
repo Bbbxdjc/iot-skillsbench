@@ -1,0 +1,52 @@
+/ {
+    chosen {
+        zephyr,console = &cdc_acm_uart0;
+    };
+};
+
+&zephyr_udc0 {
+    cdc_acm_uart0: cdc_acm_uart0 {
+        compatible = "zephyr,cdc-acm-uart";
+    };
+};
+
+&pinctrl {
+    spi0_default_custom: spi0_default_custom {
+        group1 {
+            /* SCK = P0.5, MOSI = P0.4, MISO = P0.6 */
+            psels = <NRF_PSEL(SPIM_SCK,  0, 27)>,
+                    <NRF_PSEL(SPIM_MOSI, 0, 21)>,
+                    <NRF_PSEL(SPIM_MISO, 0, 23)>;
+        };
+    };
+
+    spi0_sleep_custom: spi0_sleep_custom {
+        group1 {
+            psels = <NRF_PSEL(SPIM_SCK,  0, 27)>,
+                    <NRF_PSEL(SPIM_MOSI, 0, 21)>,
+                    <NRF_PSEL(SPIM_MISO, 0, 23)>;
+            low-power-enable;
+        };
+    };
+};
+
+&spi0 {
+    status = "okay";
+    pinctrl-0 = <&spi0_default_custom>;
+    pinctrl-1 = <&spi0_sleep_custom>;
+    pinctrl-names = "default", "sleep";
+    compatible = "nordic,nrf-spim";
+
+    /* CS pin handled via GPIO — P0.7 in this example */
+    cs-gpios = <&gpio1 14 GPIO_ACTIVE_LOW>;
+
+    my_sensor: my_sensor@0 {
+        compatible = "bosch,bme280";  /* replace with your sensor's compatible string */
+        reg = <0>;                       /* index into cs-gpios */
+        spi-max-frequency = <4000000>;   /* 4 MHz — adjust to your sensor's max */
+    };
+};
+
+&i2c0 {
+    status = "disabled";
+};

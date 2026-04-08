@@ -1,0 +1,35 @@
+{
+  "project_name": "nano33ble_motion_alarm",
+  "target": "zephyr",
+  "active_skills": [
+    "GPIO and Timers - nRF52840 + Zephyr RTOS",
+    "GPIO Interrupts - ESP32 + ESP-IDF"
+  ],
+  "timestamp": "2026-03-09T00:40:51.933624",
+  "artifacts": [
+    {
+      "path": "src/main.c",
+      "role": "code",
+      "bytes": 4198,
+      "sha256": "4e958ef563baeaa329abef4d256e619a3d0ed9b9e9e557074d0d0389f19f3c0c"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "role": "meta",
+      "bytes": 163,
+      "sha256": "cdc1a2d4a4c68a973bcf9653c855515a521af86465f1cd43ec59f640aa710ab9"
+    },
+    {
+      "path": "prj.conf",
+      "role": "meta",
+      "bytes": 444,
+      "sha256": "bd7ff261994d45387e5c99bb836ecefc7551df296e53d7769548af3b3ac207a1"
+    },
+    {
+      "path": "arduino_nano_33_ble.overlay",
+      "role": "meta",
+      "bytes": 306,
+      "sha256": "b8023a7163d3f9cd07858d44214744cace3956343c543d347dc5d8ad7e8dc4e2"
+    }
+  ]
+}
